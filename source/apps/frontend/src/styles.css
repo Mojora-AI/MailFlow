@@ -1,0 +1,3873 @@
+/*
+ * Mojora MailFlow — design system
+ * ================================
+ *
+ * One dark, gold-accented theme, driven entirely by the tokens in `:root`.
+ * Pages never hardcode a colour, a radius or a duration, so the whole product
+ * can be retuned from the top of this file.
+ *
+ * The rules the design lives by:
+ *
+ *   1. The surface is black. Gold is an *accent* - it marks the active item,
+ *      the primary action, the focus ring and the odd hairline. Nothing else.
+ *      A gold area large enough to notice is a bug.
+ *   2. Gold has a hierarchy: bright for what you act on, soft for what you
+ *      read, muted for what merely separates. Using one gold everywhere is what
+ *      makes a dark theme look cheap.
+ *   3. Two type roles. A serif display face for titles and the brand, Inter for
+ *      everything you actually work in. Serif in a table is decoration.
+ *   4. Motion is felt, not seen: 4-8px, 160-220ms, opacity and transform only.
+ *
+ * Legacy token names (--gold, --surface, --line …) are kept as aliases of the
+ * `--mf-*` scale below. They are what the existing rules already reference, so
+ * the alias layer is what lets the palette move without a thousand edits.
+ */
+
+:root {
+  /* ==================================================================== */
+  /* Colour                                                                */
+  /* ==================================================================== */
+
+  /* ---- surfaces: near-black → warm anthracite ------------------------ */
+  --mf-bg: #070706;
+  --mf-bg-elevated: #0b0b0a;
+  --mf-surface: #0f0f0e;
+  --mf-surface-2: #131311;
+  --mf-surface-hover: #171714;
+
+  /* ---- borders: always a *gold* hairline, never a grey one ------------ */
+  --mf-border: rgb(190 145 45 / 18%);
+  --mf-border-strong: rgb(210 164 52 / 30%);
+  --mf-border-soft: rgb(190 145 45 / 10%);
+
+  /* ---- gold ------------------------------------------------------------
+     Deliberately desaturated against the first cut of this file. Gold marks
+     the active item, the primary action and the odd icon; it is not what the
+     eye should land on first. `--mf-gold-bright` is reserved for the two
+     places that genuinely need to shout: the active nav entry and the brand. */
+  --mf-gold: #d3a52b;
+  --mf-gold-bright: #e3b840;
+  --mf-gold-soft: #ad8426;
+  --mf-gold-muted: #8d6b26;
+
+  /* Gold at low alpha. Named by what they are for, so a wash never ends up
+     doing a border's job. */
+  --mf-gold-wash: rgb(212 167 44 / 4.5%);
+  --mf-gold-wash-strong: rgb(212 167 44 / 9%);
+  --mf-gold-glow: rgb(212 167 44 / 12%);
+  --mf-gold-row-hover: rgb(212 167 44 / 2.5%);
+
+  /* The one gradient in the product. 135°, three stops, no orange. */
+  --mf-gold-gradient: linear-gradient(135deg, #e8be48 0%, #d6a52f 45%, #b9851f 100%);
+  --mf-gold-gradient-hover: linear-gradient(135deg, #f2ca57 0%, #e0af38 45%, #c69026 100%);
+
+  /* ---- lit icon containers ---------------------------------------------
+     One recipe for every framed glyph on the product - the KPI tiles, the
+     pipeline discs, the provider marks. Defined once so they cannot drift
+     into "some flat, some glowing", which is the single easiest way to make a
+     dark interface look assembled rather than designed.
+
+     Three shadows, three jobs: a 1px rim that sharpens the edge against the
+     panel, a tight halo, and a wide one that registers only as warmth. The
+     inset line lifts the top edge so the container reads as a surface
+     catching light rather than as a hole cut in the panel. */
+  --mf-icon-gold: #e6bc55;
+  --mf-icon-border: rgb(212 162 54 / 32%);
+  --mf-icon-surface:
+    radial-gradient(120% 120% at 50% 0%, rgb(212 162 54 / 12%), rgb(212 162 54 / 0%) 62%),
+    linear-gradient(180deg, #171310, #0c0b09);
+  --mf-icon-glow:
+    0 0 0 1px rgb(212 162 54 / 14%),
+    0 0 10px rgb(212 162 54 / 17%),
+    0 0 18px rgb(212 162 54 / 9%),
+    inset 0 1px 0 rgb(240 197 75 / 12%);
+  /* ---- the selected navigation item -------------------------------------
+     Its own small token set, because the active entry is the one permanently
+     lit surface in the product and the only place these exact values belong.
+     Everything else derives from --mf-icon-* above. */
+  --mf-nav-active-surface: linear-gradient(
+    90deg,
+    rgb(180 125 20 / 13%),
+    rgb(214 164 48 / 8%),
+    rgb(120 85 18 / 10%)
+  );
+  --mf-nav-active-border: rgb(218 169 48 / 50%);
+  /* Four layers: a top highlight, an inner wash that fills the plate, and two
+     outer halos. The outer pair is what separates "selected" from "hovered" -
+     hover never leaves the item's own bounds. */
+  --mf-nav-active-glow:
+    inset 0 1px 0 rgb(255 255 255 / 2.5%),
+    inset 0 0 18px rgb(218 169 48 / 4.5%),
+    0 0 8px rgb(218 169 48 / 11%),
+    0 0 18px rgb(218 169 48 / 5.5%);
+
+  /* Hover, for the containers that sit on something clickable. */
+  --mf-icon-glow-strong:
+    0 0 0 1px rgb(212 162 54 / 20%),
+    0 0 12px rgb(212 162 54 / 24%),
+    0 0 22px rgb(212 162 54 / 13%),
+    inset 0 1px 0 rgb(240 197 75 / 16%);
+
+  /* ---- text ------------------------------------------------------------
+     Sampled from the approved dashboard rather than chosen. Averaging the
+     brightest pixels of each text run there gives, top to bottom:
+
+       serif titles   #fdf2c9      primary body   #fbf5de
+       secondary      #c0b496      meta           #c8b797
+
+     The lesson was not the exact values but the two properties behind them:
+     *nothing is neutral* - every step keeps a warm cast, the blue channel
+     always trailing well behind red - and the steps are close together. The
+     previous scale had a near-neutral #a39d92 and a #706c65 that sat at 46% of
+     the primary's luminance; the reference holds its secondary text at about
+     75%. Grey text and hard contrast are what made the surface read as an
+     admin panel rather than as this product. */
+  --mf-text: #efe7d4;
+  --mf-text-secondary: #b5a98f;
+  --mf-text-muted: #8b8069;
+  --mf-text-on-gold: #150f02;
+
+  /* Headings. Warmer again than body text, which is what the reference does
+     with both the greeting and the serif panel titles. */
+  --mf-text-display: #f6edd2;
+
+  /* Gold *as type* - links, accents, the odd emphasised caption. Warmer and
+     lighter than `--mf-gold`, which is a material colour for rules and fills
+     and reads muddy when set as text. */
+  --mf-accent-gold: #d8ae52;
+
+  /* ---- status: meaning only, never decoration ------------------------- */
+  --mf-green: #4fbe86;
+  --mf-green-bg: rgb(79 190 134 / 10%);
+  --mf-green-border: rgb(79 190 134 / 30%);
+  --mf-red: #e8615a;
+  --mf-red-bg: rgb(232 97 90 / 10%);
+  --mf-red-border: rgb(232 97 90 / 32%);
+  --mf-blue: #6ba4dd;
+  --mf-blue-bg: rgb(107 164 221 / 10%);
+  --mf-blue-border: rgb(107 164 221 / 30%);
+  --mf-amber: #e0a33e;
+  --mf-amber-bg: rgb(224 163 62 / 10%);
+  --mf-amber-border: rgb(224 163 62 / 30%);
+
+  /* ==================================================================== */
+  /* Typography                                                            */
+  /* ==================================================================== */
+  --mf-font-ui: "Inter Variable", "Inter", "Segoe UI Variable Text", "Segoe UI",
+    system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --mf-font-display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype",
+    "Book Antiqua", Georgia, serif;
+  --mf-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", "SF Mono",
+    Consolas, monospace;
+
+  --mf-text-page-title: clamp(2rem, 1.4rem + 1.4vw, 2.6rem); /* 32 → 42px */
+  --mf-text-section: 1.35rem;
+  --mf-text-panel: 1.1rem;
+  --mf-text-body: 0.9375rem;
+  --mf-text-table: 0.875rem;
+  --mf-text-meta: 0.78rem;
+  --mf-tracking-caps: 0.1em;
+
+  /* ==================================================================== */
+  /* Spacing                                                               */
+  /* ==================================================================== */
+  --mf-space-1: 0.25rem;
+  --mf-space-2: 0.5rem;
+  --mf-space-3: 0.75rem;
+  --mf-space-4: 1rem;
+  --mf-space-5: 1.5rem;
+  --mf-space-6: 2rem;
+  --mf-space-7: 2.75rem;
+  --mf-space-8: 3.5rem;
+
+  /* ==================================================================== */
+  /* Shape                                                                 */
+  /* ==================================================================== */
+  --mf-radius-sm: 7px;
+  --mf-radius-md: 10px;
+  --mf-radius-lg: 14px;
+  --mf-radius-xl: 18px;
+  --mf-radius-2xl: 22px;
+  --mf-radius-pill: 999px;
+
+  /* ==================================================================== */
+  /* Depth                                                                 */
+  /* ==================================================================== */
+  --mf-shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --mf-shadow-md: 0 8px 26px rgb(0 0 0 / 30%);
+  --mf-shadow-panel: 0 20px 60px rgb(0 0 0 / 18%);
+  --mf-shadow-lg: 0 28px 80px rgb(0 0 0 / 45%);
+  --mf-shadow-gold: 0 6px 20px rgb(212 167 44 / 12%);
+  --mf-shadow-gold-hover: 0 8px 26px rgb(212 167 44 / 18%);
+  /* The 1px highlight along a panel's top edge. Subtle enough to read as
+     material rather than as a border. */
+  --mf-inset-highlight: inset 0 1px 0 rgb(255 255 255 / 2.5%);
+
+  /* ==================================================================== */
+  /* Motion                                                                */
+  /* ==================================================================== */
+  --mf-ease-premium: cubic-bezier(0.22, 0.61, 0.24, 1);
+  --mf-duration-fast: 160ms;
+  --mf-duration-normal: 200ms;
+  --mf-duration-slow: 240ms;
+
+  /* ==================================================================== */
+  /* Z-index                                                               */
+  /* ==================================================================== */
+  --mf-z-sticky: 10;
+  --mf-z-header: 20;
+  --mf-z-dropdown: 40;
+  --mf-z-modal: 60;
+  --mf-z-skip: 100;
+
+  /* ==================================================================== */
+  /* Layout                                                                */
+  /* ==================================================================== */
+  /* ~18% of a 1680px viewport, which is the proportion in the reference. */
+  --mf-sidebar-w: 300px;
+  /* The one distance between panels. Every dashboard gap reads from this, so
+     they cannot drift apart. */
+  --mf-panel-gap: 20px;
+  --mf-header-h: 64px;
+  --mf-content-max: 1520px;
+  --mf-page-pad-x: 2rem;
+  --mf-page-pad-y: 1.75rem;
+
+  /* ==================================================================== */
+  /* Aliases — what the rules below and the existing markup reference.     */
+  /* ==================================================================== */
+  --bg: var(--mf-bg);
+  --bg-sidebar: #050504;
+  --surface: var(--mf-surface);
+  --surface-2: var(--mf-surface-2);
+  --surface-3: var(--mf-surface-hover);
+  --surface-hover: var(--mf-surface-hover);
+
+  --gold: var(--mf-gold);
+  --gold-bright: var(--mf-gold-bright);
+  --gold-dim: var(--mf-gold-soft);
+  --gold-text: var(--mf-accent-gold);
+  --gold-line: var(--mf-border);
+  --gold-line-strong: var(--mf-border-strong);
+  --gold-wash: var(--mf-gold-wash);
+  --gold-wash-strong: var(--mf-gold-wash-strong);
+  --gold-glow: var(--mf-gold-glow);
+
+  --text: var(--mf-text);
+  --text-muted: var(--mf-text-secondary);
+  --text-faint: var(--mf-text-muted);
+  --text-on-gold: var(--mf-text-on-gold);
+
+  --line: var(--mf-border-soft);
+  --line-strong: var(--mf-border);
+
+  --ok: var(--mf-green);
+  --ok-bg: var(--mf-green-bg);
+  --warn: var(--mf-amber);
+  --warn-bg: var(--mf-amber-bg);
+  --danger: var(--mf-red);
+  --danger-bg: var(--mf-red-bg);
+  --info: var(--mf-blue);
+  --info-bg: var(--mf-blue-bg);
+
+  --r-sm: var(--mf-radius-sm);
+  --r-md: var(--mf-radius-md);
+  --r-lg: var(--mf-radius-lg);
+  --r-xl: var(--mf-radius-xl);
+  --r-pill: var(--mf-radius-pill);
+
+  --shadow-sm: var(--mf-shadow-sm);
+  --shadow-md: var(--mf-shadow-md);
+  --shadow-lg: var(--mf-shadow-lg);
+
+  --ease: var(--mf-ease-premium);
+  --fast: var(--mf-duration-fast);
+  --normal: var(--mf-duration-normal);
+
+  --sidebar-w: var(--mf-sidebar-w);
+  --header-h: var(--mf-header-h);
+  --content-max: var(--mf-content-max);
+
+  color-scheme: dark;
+}
+
+/* ====================================================================== */
+/* Base                                                                    */
+/* ====================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--mf-font-ui);
+  font-size: var(--mf-text-body);
+  font-feature-settings: "cv05" 1, "ss03" 1;
+  line-height: 1.55;
+  color: var(--mf-text);
+  background: var(--mf-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizelegibility;
+}
+
+/* Two very wide, very faint radial washes keep the black from reading as flat
+   paint. Fixed and pointer-transparent: painted once, never re-laid-out. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(1200px 680px at 16% -12%, rgb(212 167 44 / 4.5%), transparent 62%),
+    radial-gradient(980px 560px at 100% -4%, rgb(255 255 255 / 2%), transparent 58%);
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 0.4rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.011em;
+  color: var(--mf-text);
+}
+
+h1 { font-size: 1.45rem; }
+h2 { font-size: 1.05rem; }
+h3 { font-size: 0.95rem; }
+
+p { margin: 0 0 0.75rem; }
+p:last-child { margin-bottom: 0; }
+
+a {
+  color: var(--mf-accent-gold);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color var(--mf-duration-fast) var(--mf-ease-premium),
+    border-color var(--mf-duration-fast) var(--mf-ease-premium);
+}
+
+a:hover {
+  color: var(--mf-gold-bright);
+  border-bottom-color: var(--mf-border-strong);
+}
+
+/* One focus treatment for the whole application, so keyboard users get the same
+   unmistakable signal on every control. */
+:focus-visible {
+  outline: 2px solid var(--mf-gold-bright);
+  outline-offset: 2px;
+  border-radius: var(--mf-radius-sm);
+}
+
+::selection {
+  background: rgb(212 167 44 / 22%);
+  color: var(--mf-text);
+}
+
+/* A dark, gold-flecked scrollbar; the default light one punches a hole in the
+   theme on Windows. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(212 167 44 / 22%) transparent;
+}
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+*::-webkit-scrollbar-thumb {
+  background: rgb(212 167 44 / 18%);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: var(--mf-radius-pill);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgb(212 167 44 / 34%);
+  background-clip: padding-box;
+}
+
+/* ====================================================================== */
+/* Display typography                                                      */
+/* ====================================================================== */
+
+/* The serif is reserved for titles and the brand. Applying it to a table or a
+   form is what turns "premium" into "wedding invitation". */
+.display {
+  font-family: var(--mf-font-display);
+  font-weight: 600;
+  letter-spacing: 0.002em;
+  color: var(--mf-text-display);
+}
+
+.eyebrow {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: var(--mf-tracking-caps);
+  text-transform: uppercase;
+  color: var(--mf-text-muted);
+}
+
+/* ====================================================================== */
+/* Application shell                                                       */
+/* ====================================================================== */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--mf-sidebar-w) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "sidebar header"
+    "sidebar main";
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  grid-area: sidebar;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 1.35rem 0.9rem 1.1rem;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--mf-border-soft);
+  /* The one structural gold line in the layout. */
+  box-shadow: inset -1px 0 0 rgb(212 167 44 / 10%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.app-header {
+  grid-area: header;
+  position: sticky;
+  top: 0;
+  z-index: var(--mf-z-header);
+  min-height: var(--mf-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  padding: 0.5rem var(--mf-page-pad-x);
+  background: rgb(7 7 6 / 86%);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--mf-border-soft);
+}
+
+.app-main {
+  grid-area: main;
+  padding: var(--mf-page-pad-y) var(--mf-page-pad-x) var(--mf-space-8);
+  max-width: var(--mf-content-max);
+  width: 100%;
+  min-width: 0;
+}
+
+/* ---- the page surface ------------------------------------------------ */
+
+/*
+ * Every screen is one page object, and every screen gets the frame.
+ *
+ * The large, softly bounded plate is the strongest single signal in the
+ * reference: title, filters, panels and tables all sit inside one field. A page
+ * dropped straight on to the black body reads as a different product - which is
+ * exactly how the first cut of the dashboard went wrong.
+ */
+.page {
+  min-width: 0;
+  animation: page-enter var(--mf-duration-slow) var(--mf-ease-premium) both;
+}
+
+.page-canvas {
+  padding: 2.1rem 2.25rem 2.35rem;
+  border: 1px solid rgb(190 145 45 / 20%);
+  border-radius: var(--mf-radius-xl);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 1.2%), rgb(255 255 255 / 0.4%));
+  box-shadow: 0 24px 70px rgb(0 0 0 / 22%);
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ====================================================================== */
+/* Brand                                                                   */
+/* ====================================================================== */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.3rem 0.55rem 1.25rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--mf-border-soft);
+}
+
+.brand-mark {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--mf-radius-md);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--mf-surface-2);
+  border: 1px solid var(--mf-border);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 60%), 0 6px 18px rgb(0 0 0 / 45%);
+}
+
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Shown when no logo file is present, so a missing asset degrades to something
+   deliberate rather than a broken-image icon. */
+.brand-mark-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: var(--mf-gold);
+  background: linear-gradient(160deg, rgb(212 167 44 / 16%), rgb(212 167 44 / 4%));
+}
+
+.brand-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+/* The product name is the one place in the sidebar that gets the display face.
+   Plain white sans here is exactly what made the old shell look like a
+   template. */
+.brand-name {
+  font-family: var(--mf-font-display);
+  font-size: 1.32rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.004em;
+  color: var(--mf-gold-bright);
+  white-space: nowrap;
+}
+
+.brand-tagline {
+  font-size: 0.7rem;
+  line-height: 1.35;
+  color: var(--mf-text-muted);
+  letter-spacing: 0.012em;
+}
+
+/* ====================================================================== */
+/* Navigation                                                              */
+/* ====================================================================== */
+.nav-section {
+  padding: 1.1rem 0.75rem 0.45rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: var(--mf-tracking-caps);
+  text-transform: uppercase;
+  color: var(--mf-text-muted);
+}
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.62rem 0.75rem;
+  border-radius: var(--mf-radius-md);
+  color: var(--mf-text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid transparent;
+  /* Includes the shadow, so the selected plate's light fades in with the rest
+     rather than snapping on after it. */
+  transition: background var(--mf-duration-normal) var(--mf-ease-premium),
+    color var(--mf-duration-normal) var(--mf-ease-premium),
+    border-color var(--mf-duration-normal) var(--mf-ease-premium),
+    box-shadow var(--mf-duration-normal) var(--mf-ease-premium);
+}
+
+/*
+ * Hover is acknowledgement, not selection.
+ *
+ * It stays inside the item's own bounds - a tinted plate and the faintest
+ * hairline, no halo. The moment hover borrows the selected item's glow, a user
+ * scrubbing down the rail sees four "current" pages in a second.
+ */
+.nav-link:hover {
+  background: rgb(210 160 45 / 3.5%);
+  border-color: rgb(210 160 45 / 10%);
+  color: var(--mf-text);
+  border-bottom-color: rgb(210 160 45 / 10%);
+}
+
+.nav-link:hover .icon {
+  color: var(--mf-gold-soft);
+}
+
+/*
+ * The selected page: a lit plate, built in layers rather than painted on.
+ *
+ * A horizontal gradient rather than a vertical one, so the light reads as
+ * coming from the rail's edge and the plate does not look like a button. The
+ * shadow set carries the two inner layers that fill it and the two outer ones
+ * that let it sit *on* the sidebar rather than in it.
+ */
+.nav-link.active {
+  color: var(--mf-gold-bright);
+  font-weight: 600;
+  background: var(--mf-nav-active-surface);
+  border-color: var(--mf-nav-active-border);
+  box-shadow: var(--mf-nav-active-glow);
+}
+
+/* The light edge along the leading side. Two pixels, inset from the corners,
+   so it reads as a filament rather than as a tab marker. */
+.nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 22%;
+  height: 56%;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(
+    180deg,
+    rgb(240 197 75 / 30%),
+    rgb(240 197 75 / 90%),
+    rgb(240 197 75 / 30%)
+  );
+  box-shadow: 0 0 6px rgb(218 169 48 / 45%);
+}
+
+.nav-link.active .icon {
+  color: var(--mf-icon-gold);
+  /* Tight enough to be a glint on the strokes, not a blur around them. */
+  filter: drop-shadow(0 0 4px rgb(220 170 50 / 22%));
+}
+
+.nav-link .icon {
+  flex: 0 0 auto;
+  color: var(--mf-text-muted);
+  transition: color var(--mf-duration-fast) var(--mf-ease-premium),
+    filter var(--mf-duration-fast) var(--mf-ease-premium);
+}
+
+.nav-spacer {
+  flex: 1 1 auto;
+  min-height: 0.75rem;
+}
+
+/* ---- account block at the bottom of the sidebar ---------------------- */
+.nav-account {
+  border-top: 1px solid var(--mf-border-soft);
+  padding-top: 0.9rem;
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--mf-radius-md);
+  min-width: 0;
+}
+
+.account-avatar {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--mf-radius-pill);
+  display: grid;
+  place-items: center;
+  font-size: 0.74rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--mf-gold-bright);
+  background: linear-gradient(160deg, rgb(212 167 44 / 20%), rgb(212 167 44 / 7%));
+  border: 1px solid var(--mf-border);
+}
+
+.account-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.account-name {
+  font-size: 0.855rem;
+  font-weight: 550;
+  color: var(--mf-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-role {
+  font-size: 0.72rem;
+  color: var(--mf-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-account > button {
+  justify-content: flex-start;
+  gap: 0.7rem;
+  padding-left: 0.75rem;
+}
+
+/* ====================================================================== */
+/* Top bar                                                                 */
+/* ====================================================================== */
+.tenant-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.85rem 0.4rem 0.7rem;
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius-pill);
+  background: linear-gradient(180deg, rgb(255 255 255 / 3%), rgb(255 255 255 / 1%));
+  font-size: 0.83rem;
+  color: var(--mf-text-secondary);
+  max-width: 100%;
+  transition: border-color var(--mf-duration-fast) var(--mf-ease-premium);
+}
+
+.tenant-chip:hover {
+  border-color: var(--mf-border-strong);
+}
+
+.tenant-chip strong {
+  font-weight: 550;
+  color: var(--mf-text);
+}
+
+.tenant-chip .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mf-gold);
+  box-shadow: 0 0 8px var(--mf-gold-glow);
+  flex: 0 0 auto;
+}
+
+/* The house mark, at the one place it belongs. */
+.tenant-chip-mark {
+  color: var(--mf-gold-soft);
+  margin-left: 0.1rem;
+}
+
+/* ---- header search trigger ------------------------------------------- */
+
+/*
+ * A button that looks like an input.
+ *
+ * It is not one: the real field lives in the palette, and having two would mean
+ * handing focus between them on every open. Looking like a field is what makes
+ * people click it, which is the whole job of this control.
+ */
+.search-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: clamp(300px, 24vw, 360px);
+  min-height: 42px;
+  padding: 0 0.7rem 0 0.85rem;
+  border: 1px solid rgb(196 148 39 / 22%);
+  border-radius: var(--mf-radius-md);
+  background: rgb(12 11 9 / 88%);
+  color: var(--mf-text-muted);
+  font-size: 0.86rem;
+  font-weight: 400;
+  text-align: left;
+  transition: border-color var(--mf-duration-fast) var(--mf-ease-premium),
+    background var(--mf-duration-fast) var(--mf-ease-premium);
+}
+
+.search-trigger:hover:not(:disabled) {
+  border-color: rgb(196 148 39 / 34%);
+  background: rgb(12 11 9 / 96%);
+  color: var(--mf-text-secondary);
+  transform: none;
+}
+
+.search-trigger .icon {
+  color: var(--mf-gold-soft);
+}
+
+.search-trigger-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* A key cap. Used in the trigger and again in the palette footer. */
+.kbd {
+  flex: 0 0 auto;
+  padding: 0.12rem 0.42rem;
+  border: 1px solid rgb(196 148 39 / 22%);
+  border-radius: 5px;
+  background: rgb(255 255 255 / 3%);
+  font-family: var(--mf-font-ui);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--mf-text-muted);
+  white-space: nowrap;
+}
+
+/* ---- command palette -------------------------------------------------- */
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--mf-z-modal);
+  display: flex;
+  justify-content: center;
+  /* Top-anchored, not centred: the palette opens under the control that
+     summoned it, which is where the eye already is. */
+  align-items: flex-start;
+  padding: 9vh 1.25rem 1.25rem;
+  background: rgb(0 0 0 / 62%);
+  animation: backdrop-in var(--mf-duration-normal) var(--mf-ease-premium) both;
+}
+
+.palette {
+  display: flex;
+  flex-direction: column;
+  width: min(680px, 100%);
+  max-height: 72vh;
+  overflow: hidden;
+  border: 1px solid var(--mf-border-strong);
+  border-radius: var(--mf-radius-xl);
+  background: linear-gradient(180deg, #141311, #0d0d0b);
+  box-shadow: var(--mf-shadow-lg);
+  animation: palette-in 180ms var(--mf-ease-premium) both;
+}
+
+@keyframes palette-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.palette-input {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--mf-border-soft);
+}
+
+.palette-input .icon {
+  color: var(--mf-gold-soft);
+}
+
+.palette-input input {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 1rem;
+  color: var(--mf-text);
+}
+
+.palette-input input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.palette-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0.5rem 0.6rem;
+}
+
+.palette-hint,
+.palette-note {
+  margin: 0;
+  padding: 1rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--mf-text-muted);
+}
+
+.palette-note {
+  padding-top: 0.6rem;
+  font-size: 0.78rem;
+}
+
+.palette-results,
+.palette-results ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.palette-group + .palette-group {
+  margin-top: 0.5rem;
+}
+
+.palette-group-label {
+  padding: 0.6rem 0.9rem 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: var(--mf-tracking-caps);
+  text-transform: uppercase;
+  color: var(--mf-text-muted);
+}
+
+.palette-hit {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: var(--mf-radius-md);
+  background: transparent;
+  text-align: left;
+  transition: background var(--mf-duration-fast) var(--mf-ease-premium);
+}
+
+/* One highlight, driven by the cursor. Hover moves the cursor rather than
+   painting a second, competing highlight. */
+.palette-hit.is-active {
+  background: rgb(196 148 39 / 6%);
+  border-color: rgb(196 148 39 / 16%);
+  transform: none;
+}
+
+.palette-hit:hover:not(:disabled) {
+  transform: none;
+}
+
+.palette-hit-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--mf-radius-sm);
+  border: 1px solid var(--mf-border-soft);
+  color: var(--mf-gold-soft);
+}
+
+.palette-hit-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.palette-hit-title {
+  font-size: 0.9rem;
+  color: var(--mf-text);
+}
+
+.palette-hit-sub {
+  font-size: 0.78rem;
+  color: var(--mf-text-muted);
+}
+
+.palette-footer {
+  display: flex;
+  gap: 1.25rem;
+  padding: 0.7rem 1.1rem;
+  border-top: 1px solid var(--mf-border-soft);
+  font-size: 0.74rem;
+  color: var(--mf-text-muted);
+}
+
+/* ---- notification bell ------------------------------------------------ */
+.bell-wrap {
+  position: relative;
+}
+
+.bell-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--mf-radius-md);
+  background: transparent;
+  color: var(--mf-text-secondary);
+}
+
+.bell-button:hover:not(:disabled) {
+  border-color: rgb(196 148 39 / 22%);
+  background: rgb(212 167 44 / 5%);
+  color: var(--mf-gold-bright);
+  transform: none;
+}
+
+/* Gold, not red. An unread operational notice is information, not an alarm;
+   severity lives on the row itself. */
+.bell-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--mf-radius-pill);
+  background: var(--mf-gold);
+  color: var(--mf-text-on-gold);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.bell-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: var(--mf-z-dropdown);
+  display: flex;
+  flex-direction: column;
+  width: min(410px, calc(100vw - 2rem));
+  max-height: min(70vh, 560px);
+  overflow: hidden;
+  border: 1px solid var(--mf-border-strong);
+  border-radius: var(--mf-radius-lg);
+  background: linear-gradient(180deg, #141311, #0d0d0b);
+  box-shadow: var(--mf-shadow-lg);
+  animation: palette-in 180ms var(--mf-ease-premium) both;
+}
+
+.bell-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem 0.85rem;
+  border-bottom: 1px solid var(--mf-border-soft);
+}
+
+.bell-panel-head h2 {
+  margin: 0;
+  font-family: var(--mf-font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--mf-text-display);
+}
+
+.bell-panel-sub {
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
+  color: var(--mf-text-muted);
+}
+
+.bell-panel-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0.4rem;
+}
+
+.bell-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bell-list li + li {
+  border-top: 1px solid var(--mf-border-soft);
+}
+
+.bell-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 0;
+  padding: 0.8rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--mf-radius-sm);
+  background: transparent;
+  text-align: left;
+  white-space: normal;
+}
+
+.bell-item:hover:not(:disabled) {
+  background: var(--mf-gold-row-hover);
+  border-color: transparent;
+  transform: none;
+}
+
+/* Unread reads brighter and carries a dot. Never colour alone. */
+.bell-item.is-unread {
+  background: rgb(212 167 44 / 3.5%);
+}
+
+.bell-item-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--mf-border-soft);
+  color: var(--mf-text-muted);
+}
+
+.bell-item.is-success .bell-item-icon { color: var(--mf-green); }
+.bell-item.is-warning .bell-item-icon { color: var(--mf-amber); }
+.bell-item.is-error .bell-item-icon { color: var(--mf-red); }
+.bell-item.is-info .bell-item-icon { color: var(--mf-gold-soft); }
+
+.bell-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.bell-item-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 550;
+  color: var(--mf-text-secondary);
+}
+
+.bell-item.is-unread .bell-item-title {
+  color: var(--mf-text);
+}
+
+.bell-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mf-gold);
+}
+
+.bell-item-message {
+  font-size: 0.81rem;
+  line-height: 1.45;
+  color: var(--mf-text-muted);
+}
+
+.bell-item-time {
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  color: var(--mf-text-muted);
+}
+
+.bell-panel-foot {
+  padding: 0.7rem 1.1rem;
+  border-top: 1px solid var(--mf-border-soft);
+}
+
+/* ---- header controls, narrow screens ---------------------------------- */
+@media (max-width: 900px) {
+  /* The field collapses to its icon; the palette is unchanged. */
+  .search-trigger {
+    width: 42px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .search-trigger-text,
+  .search-trigger .kbd {
+    display: none;
+  }
+
+  .bell-panel {
+    position: fixed;
+    top: auto;
+    right: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+  }
+
+  .palette-backdrop {
+    padding-top: 5vh;
+  }
+
+  .palette-footer {
+    display: none;
+  }
+}
+
+/* ====================================================================== */
+/* Page header                                                             */
+/* ====================================================================== */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.9rem;
+}
+
+.page-header h1,
+.page-title {
+  margin: 0;
+  font-family: var(--mf-font-display);
+  font-size: var(--mf-text-page-title);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: 0.004em;
+  color: var(--mf-text-display);
+}
+
+.page-header .page-subtitle {
+  margin: 0.55rem 0 0;
+  max-width: 78ch;
+  color: var(--mf-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.page-header-actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/*
+ * The count in the top-right corner of a listing. A framed reading, not a
+ * card: it states the size of what is on screen and nothing else.
+ */
+.kpi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius-lg);
+  background: linear-gradient(180deg, rgb(255 255 255 / 3%), rgb(255 255 255 / 1%));
+  box-shadow: var(--mf-inset-highlight);
+}
+
+.kpi-badge .icon {
+  color: var(--mf-gold-soft);
+}
+
+.kpi-badge-value {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--mf-text-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-badge-label {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.75rem;
+  color: var(--mf-text-secondary);
+}
+
+/* ====================================================================== */
+/* Panels                                                                  */
+/* ====================================================================== */
+
+/*
+ * `.panel` and `.card` are the same object. Both names exist because the pages
+ * already speak `card`; new markup should say `panel`.
+ *
+ * A panel groups a whole subject. Wrapping every single fact in one is what
+ * produces the card landscape the design brief rules out.
+ */
+.panel,
+.card {
+  position: relative;
+  padding: 1.5rem 1.65rem;
+  margin-bottom: 1.35rem;
+  border: 1px solid rgb(190 145 45 / 16%);
+  border-radius: var(--mf-radius-lg);
+  /* Near-opaque and darker than the frame it sits on, so a panel reads as a
+     recess in the plate rather than as a pane of glass floating over it. */
+  background: linear-gradient(180deg, rgb(20 19 16 / 72%), rgb(10 10 9 / 78%));
+  box-shadow: none;
+}
+
+.panel:last-child,
+.card:last-child {
+  margin-bottom: 0;
+}
+
+.panel > h2:first-child,
+.panel > h3:first-child,
+.card > h2:first-child,
+.card > h3:first-child {
+  margin-top: 0;
+}
+
+.card-accent {
+  border-color: var(--mf-border-strong);
+}
+
+.panel-header,
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.15rem;
+}
+
+.panel-title,
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.panel-title .icon,
+.card-title .icon {
+  color: var(--mf-gold-soft);
+}
+
+/*
+ * Panel headings take the display face.
+ *
+ * The approved dashboard sets "Aktuelle E-Mails", "Import-Status",
+ * "Schnellaktionen", "Postfächer-Übersicht" and "Dokumentenanalyse" in the
+ * serif, and the reference outranks any written rule about reserving it for
+ * page titles. Body, tables, labels and numbers stay in Inter - that contrast
+ * is the whole point.
+ */
+.panel-title h2,
+.card-title h2 {
+  margin: 0;
+  font-family: var(--mf-font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.004em;
+  color: var(--mf-text-display);
+}
+
+/* A panel that opens a subject of its own carries a little more weight. */
+.panel-form .panel-title h2,
+.panel-form .card-title h2,
+.section-title {
+  font-family: var(--mf-font-display);
+  font-size: 1.28rem;
+  font-weight: 600;
+  letter-spacing: 0.004em;
+  color: var(--mf-text-display);
+}
+
+/* The line under a panel title, as the reference shows it. */
+.panel-subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--mf-text-muted);
+}
+
+.panel-note {
+  margin: 0 0 1.1rem;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--mf-text-secondary);
+  max-width: 82ch;
+}
+/* ====================================================================== */
+/* Dashboard                                                               */
+/* ====================================================================== */
+
+/*
+ * Laid out from the approved Dashboard.png rather than from a written brief:
+ * a greeting over a gold wave, four KPI cards, then a 57:43 row and a 50:50
+ * row. Unlike the listing screens, the dashboard has no outer frame - in the
+ * reference its panels sit directly on the black body.
+ */
+
+.dash-hero {
+  position: relative;
+  margin-bottom: 1.6rem;
+  /* Room for the wave to breathe to the right of the greeting. */
+  min-height: 214px;
+}
+
+.dash-hero .page-header {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 0;
+}
+
+/*
+ * The header wave. Geometry lives in `MojoraDataWave.tsx`; this places it.
+ *
+ * It starts to the right of the greeting and runs to the edge of the content.
+ * In the reference it also passes behind the search field - here it cannot,
+ * because our top bar is a real sticky element with its own background, and a
+ * wave behind an opaque bar is a wave nobody sees. It therefore sits in the
+ * page hero, below the bar, which is the same relationship to the headline and
+ * the KPI row.
+ *
+ * `z-index: 0` puts it above the black body and below `.page-header`, which
+ * carries `z-index: 1`. Inert: aria-hidden and no pointer events.
+ */
+/*
+ * Larger than it was, in both directions.
+ *
+ * The reference's band travels about 90px vertically and runs from just right
+ * of the greeting to the edge of the content. At 175px tall with a 240 viewBox
+ * the strands here cover roughly 120px, which is what "clearly the same
+ * graphic" needed - the previous 148px box with a shallower geometry produced
+ * about 38px and read as a thin ripple.
+ *
+ * Nothing animates. The shape has to be right standing still.
+ */
+.dash-wave {
+  position: absolute;
+  top: 14px;
+  right: -2rem;
+  /* Effectively the full content width. The SVG's own mask keeps the first
+     third - the stretch running behind the greeting - down to a whisper, so
+     the band spans the whole header while the headline still sits on
+     near-black. */
+  left: 2%;
+  height: 210px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mojora-data-wave {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ---- KPI row --------------------------------------------------------- */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--mf-panel-gap);
+  margin-bottom: var(--mf-panel-gap);
+}
+
+.kpi-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem 1.45rem;
+  border: 1px solid rgb(190 145 45 / 16%);
+  border-radius: var(--mf-radius-lg);
+  background: linear-gradient(180deg, rgb(20 19 16 / 72%), rgb(10 10 9 / 78%));
+  transition: border-color 180ms var(--mf-ease-premium),
+    transform 180ms var(--mf-ease-premium);
+}
+
+.kpi-card:hover {
+  border-color: rgb(190 145 45 / 26%);
+  transform: translateY(-1px);
+}
+
+.kpi-card-body {
+  min-width: 0;
+}
+
+.kpi-card-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--mf-text);
+}
+
+.kpi-card-value {
+  margin-top: 0.5rem;
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--mf-text-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Exactly one gold number on the page.
+ *
+ * The reference gives "E-Mails heute" a gold 89 and leaves the other three
+ * ivory. That is the whole trick: gold means "this is the one that matters",
+ * and it only works while it is rare.
+ */
+.kpi-card-value.is-lead {
+  color: var(--mf-gold);
+}
+
+.kpi-card-value.unavailable {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--mf-text-muted);
+}
+
+.kpi-card-note {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--mf-text-muted);
+}
+
+/* Gold, but the quietest one in the scale. The lead card already has the only
+   gold number on the page; its caption must not compete with it. */
+.kpi-card-note.is-lead {
+  color: var(--mf-gold-muted);
+}
+
+/* The framed glyph in the top-right corner of a KPI card. Same lighting recipe
+   as the pipeline discs and the provider marks. */
+.kpi-card-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--mf-icon-border);
+  border-radius: var(--mf-radius-md);
+  background: var(--mf-icon-surface);
+  box-shadow: var(--mf-icon-glow);
+  color: var(--mf-icon-gold);
+  transition: box-shadow 180ms var(--mf-ease-premium);
+}
+
+.kpi-card:hover .kpi-card-icon {
+  box-shadow: var(--mf-icon-glow-strong);
+}
+
+/* ---- the two content columns ----------------------------------------- */
+
+/*
+ * Two independent columns, not a grid of rows.
+ *
+ * This was a two-row grid with `align-items: stretch`, so the tallest panel in
+ * a row set the height of its neighbour. Once the quick actions were removed,
+ * "Import-Status" had nothing left to fill the height "Aktuelle E-Mails" was
+ * imposing on it, and the right-hand side opened up into a large empty field.
+ *
+ * Columns fix it at the root: each panel is as tall as its own content, and
+ * the two stacks grow past each other freely. `align-items: start` is what
+ * keeps a column from being stretched to match its neighbour - no `height:
+ * 100%`, no filler `min-height` anywhere below.
+ */
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.33fr) minmax(360px, 1fr);
+  gap: var(--mf-panel-gap);
+  align-items: start;
+}
+
+.dashboard-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-panel-gap);
+  min-width: 0;
+}
+
+.dashboard-column > .panel {
+  margin-bottom: 0;
+  padding: 1.7rem 1.85rem;
+  transition: border-color 180ms var(--mf-ease-premium),
+    transform 180ms var(--mf-ease-premium);
+}
+
+.dashboard-column > .panel:hover {
+  border-color: rgb(190 145 45 / 26%);
+  transform: translateY(-1px);
+}
+
+/*
+ * Priority three.
+ *
+ * The second panel in each column reports on things you look at afterwards. It
+ * keeps the same geometry but recedes: a fainter edge, a darker fill, a quieter
+ * title. Not every panel on a page should speak at the same volume.
+ */
+.panel-secondary {
+  border-color: rgb(190 145 45 / 11%);
+  background: linear-gradient(180deg, rgb(18 17 15 / 62%), rgb(10 10 9 / 70%));
+}
+
+.panel-secondary .panel-title h2 {
+  font-size: 1.08rem;
+  color: var(--mf-text);
+}
+
+/* ---- recent mail ------------------------------------------------------ */
+.mail-feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mail-feed li + li {
+  border-top: 1px solid var(--mf-border-soft);
+}
+
+/*
+ * Three tiers down the middle - sender, subject, meta - and the time on the
+ * right. Everything except the sender is muted, so each row has exactly one
+ * loud element instead of five competing ones.
+ */
+/* Tightened so a normal desktop viewport shows four to five entries without
+   scrolling. The three text tiers keep their own leading; only the padding
+   around them came down. */
+.mail-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.62rem 0;
+  border-bottom: none;
+  color: inherit;
+  transition: none;
+}
+
+a.mail-row:hover {
+  border-bottom-color: transparent;
+  color: inherit;
+}
+
+.mail-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgb(190 145 45 / 20%);
+  background: linear-gradient(160deg, rgb(212 167 44 / 15%), rgb(212 167 44 / 5%));
+  color: var(--mf-gold);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.mail-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.mail-sender {
+  font-size: 0.9rem;
+  font-weight: 550;
+  color: var(--mf-text);
+  transition: color var(--mf-duration-fast) var(--mf-ease-premium);
+}
+
+a.mail-row:hover .mail-sender {
+  color: var(--mf-gold-bright);
+}
+
+.mail-subject {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--mf-text-secondary);
+}
+
+/* Mailbox and, when it is not the default, importance - one quiet line. */
+.mail-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--mf-text-muted);
+}
+
+.mail-time {
+  font-size: 0.78rem;
+  color: var(--mf-text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  align-self: start;
+  padding-top: 0.15rem;
+}
+
+/* Importance, as the mail itself declared it. Shown only when it deviates from
+   normal - a column that reads "Mittel" on every row is noise. */
+.mail-importance {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+  color: var(--mf-text-muted);
+}
+
+.mail-importance::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.mail-importance[data-importance="high"] { color: var(--mf-amber); }
+
+/* ---- import status ---------------------------------------------------- */
+.import-stamp {
+  margin: 0.1rem 0 1.9rem;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--mf-text-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The four stages a message passes through, as a legend.
+ *
+ * Drawn identically for every stage on purpose: the API reports no per-stage
+ * state, so marking one of them "done" would be an invention. It explains the
+ * pipeline, it does not report on it.
+ */
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  position: relative;
+  /* No trailing margin: this is the last thing in the panel now. */
+  margin-bottom: 0.25rem;
+}
+
+/* The rail. Brightest in the middle, out to nothing at both ends, so it reads
+   as lit rather than as a drawn border. */
+.pipeline::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(212 162 54 / 26%) 22%,
+    rgb(212 162 54 / 34%) 50%,
+    rgb(212 162 54 / 26%) 78%,
+    transparent
+  );
+  /* A hair of bleed above and below the line - this is what makes the rail
+     glow instead of just being a thin rule. */
+  box-shadow: 0 0 6px rgb(212 162 54 / 16%);
+}
+
+.pipeline-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  text-align: center;
+}
+
+/*
+ * A lit disc.
+ *
+ * Three shadows doing three jobs: a 1px gold rim to sharpen the edge against
+ * the panel, a tight 10px halo, and a wider 18px one that only registers as
+ * warmth. The inner gradient lifts the top of the disc so it reads as a
+ * surface catching light rather than as a flat hole.
+ *
+ * The opaque background matters: the rail passes behind these, and it has to
+ * disappear underneath them rather than show through.
+ */
+.pipeline-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--mf-radius-pill);
+  border: 1px solid var(--mf-icon-border);
+  background: var(--mf-icon-surface);
+  color: var(--mf-icon-gold);
+  box-shadow: var(--mf-icon-glow);
+}
+
+.pipeline-label {
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--mf-text-secondary);
+}
+
+/*
+ * A labelled state in a panel header: a muted noun, then the chip.
+ *
+ * Baseline-aligned rather than centred, so "Microsoft 365" sits on the same
+ * line as the panel title beside it instead of floating a pixel high.
+ */
+.panel-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.panel-status-label {
+  font-size: 0.8rem;
+  color: var(--mf-text-muted);
+  white-space: nowrap;
+}
+
+/* A quiet link closing a panel, separated from the list above it. */
+.panel-footer {
+  margin-top: 1.15rem;
+  padding-top: 1.05rem;
+  border-top: 1px solid var(--mf-border-soft);
+  font-size: 0.82rem;
+}
+
+/* ---- mailbox overview ------------------------------------------------- */
+.mailbox-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.62rem 0;
+}
+
+.mailbox-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.mailbox-address {
+  font-size: 0.9rem;
+  color: var(--mf-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Why this mailbox is not carrying mail. Present only when there is something
+   to say - a connected mailbox needs no caption. */
+.mailbox-hint {
+  font-size: 0.74rem;
+  color: var(--mf-text-muted);
+}
+
+/* The mailbox type, as a quiet neutral chip beside the address. */
+.tag {
+  padding: 0.16rem 0.55rem;
+  border: 1px solid var(--mf-border-soft);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 3%);
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  color: var(--mf-text-muted);
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+/* The same identity pairing inside a table cell. */
+.mailbox-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.mailbox-cell-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---- provider mark ---------------------------------------------------- */
+
+/*
+ * A gold tile with a dark glyph, as the reference draws it. Monochrome on
+ * purpose: a real Gmail red would be the only saturated colour on the page,
+ * and the shape carries the recognition on its own.
+ */
+.provider-tile {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: linear-gradient(160deg, #d8ad46, #9a7220);
+  color: #17120a;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 45%),
+    0 0 8px rgb(212 162 54 / 20%);
+}
+
+.provider-glyph {
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+
+/* Providers with no unambiguous simple mark. Tracking is tightened because
+   three characters have to fit a 28px tile without looking cramped. */
+.provider-monogram {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* ---- connection badge ------------------------------------------------- */
+
+/*
+ * Gold and lit for a mailbox that is actually carrying mail; grey and flat for
+ * everything else. That asymmetry is the point - "working" has to be legible
+ * down a column at a glance, and a state that merely is not an error must
+ * never be able to pass for connected.
+ */
+.conn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.24rem 0.72rem;
+  border-radius: var(--mf-radius-pill);
+  border: 1px solid;
+  font-size: 0.78rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.conn-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+  flex: 0 0 auto;
+}
+
+.conn-badge.is-connected {
+  border-color: rgb(212 162 54 / 38%);
+  background: rgb(212 162 54 / 10%);
+  color: var(--mf-icon-gold);
+  box-shadow: 0 0 10px rgb(212 162 54 / 14%);
+}
+
+.conn-badge.is-connected .conn-dot {
+  box-shadow: 0 0 6px rgb(230 188 85 / 75%);
+}
+
+.conn-badge.is-pending {
+  border-color: var(--mf-amber-border);
+  background: var(--mf-amber-bg);
+  color: var(--mf-amber);
+}
+
+.conn-badge.is-failed {
+  border-color: var(--mf-red-border);
+  background: var(--mf-red-bg);
+  color: var(--mf-red);
+}
+
+.conn-badge.is-disconnected,
+.conn-badge.is-unknown {
+  border-color: var(--mf-border-soft);
+  background: rgb(255 255 255 / 3%);
+  color: var(--mf-text-muted);
+}
+
+/* ---- document analysis ------------------------------------------------ */
+.donut-layout {
+  /* Wrapping, not a fixed grid: in the narrow right-hand column of the
+     two-column dashboard a fixed 168px + 1fr split left the legend so little
+     room that its labels broke word by word and ran into the counts. The
+     legend now keeps a readable minimum and moves below the chart instead. */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem 2.25rem;
+  padding: 0.75rem 0 0.35rem;
+}
+
+.donut-layout > .donut { flex: 0 0 auto; }
+
+.donut {
+  position: relative;
+  width: 168px;
+  height: 168px;
+}
+
+.donut svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.donut-track {
+  fill: none;
+  stroke: rgb(255 255 255 / 5%);
+}
+
+.donut-segment {
+  fill: none;
+  stroke-linecap: butt;
+  transition: stroke-dasharray var(--mf-duration-slow) var(--mf-ease-premium);
+}
+
+.donut-centre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+}
+
+.donut-value {
+  font-size: 2.15rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--mf-text-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.donut-caption {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mf-text-muted);
+}
+
+.donut-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 16.5rem;
+  min-width: min(100%, 16.5rem);
+}
+
+/* Rows, not a stack of floating pairs: a hairline between them is what makes
+   the counts read as a column. */
+.donut-legend li + li {
+  border-top: 1px solid var(--mf-border-soft);
+}
+
+.donut-legend li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) 2.75rem 3.25rem;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 0;
+  font-size: 0.86rem;
+  color: var(--mf-text-secondary);
+}
+
+.donut-legend .swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.donut-legend .legend-count,
+.donut-legend .legend-share {
+  text-align: right;
+  color: var(--mf-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.donut-legend .legend-share {
+  color: var(--mf-text-muted);
+}
+
+/* ---- dashboard responsive -------------------------------------------- */
+@media (max-width: 1439px) {
+  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/*
+ * Below 1200px the two columns become one. The stacks simply fall in DOM
+ * order - mail, mailboxes, then import status, document analysis - which keeps
+ * each subject together and keeps the visual order identical to the reading
+ * order for anyone tabbing through.
+ */
+@media (max-width: 1200px) {
+  .dashboard-columns { grid-template-columns: minmax(0, 1fr); }
+
+  /* The ribbon keeps its shape but steps back, and starts later so a narrow
+     column never has strands running through the headline. */
+  .dash-wave {
+    left: 18%;
+    height: 150px;
+    opacity: 0.7;
+  }
+
+  .donut-layout { gap: 1.5rem; }
+  .donut { width: 144px; height: 144px; }
+}
+
+@media (max-width: 720px) {
+  .kpi-row { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+  .kpi-card-value { font-size: 2rem; }
+
+  /* Nothing to be gained from a data ribbon in a 320px column: it would sit
+     directly under the headline and make it harder to read. */
+  .dash-wave { display: none; }
+
+  .dash-hero { min-height: 0; }
+
+  .dashboard-column > .panel { padding: 1.2rem 1.15rem; }
+
+  .donut-layout { gap: 1.25rem; }
+
+  .donut-legend { width: 100%; }
+}
+
+/* ====================================================================== */
+/* Badges                                                                  */
+/* ====================================================================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.24rem 0.7rem;
+  border-radius: var(--mf-radius-pill);
+  border: 1px solid transparent;
+  font-size: 0.78rem;
+  font-weight: 550;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  transition: background var(--mf-duration-normal) var(--mf-ease-premium),
+    color var(--mf-duration-normal) var(--mf-ease-premium),
+    border-color var(--mf-duration-normal) var(--mf-ease-premium);
+}
+
+/* A dot as well as a hue, so the state survives a colour-blind reading and a
+   greyscale print. */
+.badge::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentcolor;
+  flex: 0 0 auto;
+}
+
+.badge-ok { background: var(--mf-green-bg); color: var(--mf-green); border-color: var(--mf-green-border); }
+.badge-warn { background: var(--mf-amber-bg); color: var(--mf-amber); border-color: var(--mf-amber-border); }
+.badge-danger { background: var(--mf-red-bg); color: var(--mf-red); border-color: var(--mf-red-border); }
+.badge-info { background: var(--mf-blue-bg); color: var(--mf-blue); border-color: var(--mf-blue-border); }
+
+.badge-gold {
+  background: rgb(212 167 44 / 10%);
+  color: var(--mf-gold-bright);
+  border-color: var(--mf-border-strong);
+}
+
+.badge-neutral {
+  background: rgb(255 255 255 / 3%);
+  color: var(--mf-text-secondary);
+  border-color: var(--mf-border-soft);
+}
+
+/* ====================================================================== */
+/* Filter chips                                                            */
+/* ====================================================================== */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.6rem;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0.45rem 1.15rem;
+  font-size: 0.855rem;
+  font-weight: 500;
+  border-radius: var(--mf-radius-pill);
+  border: 1px solid var(--mf-border-soft);
+  background: rgb(255 255 255 / 1.5%);
+  color: var(--mf-text-secondary);
+  box-shadow: none;
+  transition: background var(--mf-duration-fast) var(--mf-ease-premium),
+    color var(--mf-duration-fast) var(--mf-ease-premium),
+    border-color var(--mf-duration-fast) var(--mf-ease-premium);
+}
+
+.chip:hover:not(:disabled) {
+  color: var(--mf-text);
+  border-color: rgb(212 167 44 / 22%);
+  background: rgb(212 167 44 / 4.5%);
+}
+
+.chip.is-active {
+  color: var(--mf-gold-bright);
+  border-color: var(--mf-border-strong);
+  background: linear-gradient(180deg, rgb(212 167 44 / 12%), rgb(212 167 44 / 6%));
+  box-shadow: inset 0 1px 0 rgb(240 197 75 / 10%);
+}
+
+/* ====================================================================== */
+/* Alerts                                                                  */
+/* ====================================================================== */
+.alert {
+  position: relative;
+  padding: 0.9rem 1.1rem 0.9rem 1.15rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--mf-border-soft);
+  border-radius: var(--mf-radius-md);
+  background: rgb(255 255 255 / 2%);
+  font-size: 0.88rem;
+  color: var(--mf-text-secondary);
+}
+
+.alert::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.65rem;
+  bottom: 0.65rem;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--mf-border-strong);
+}
+
+.alert strong { color: var(--mf-text); font-weight: 600; }
+.alert-info::before { background: var(--mf-gold); }
+.alert-error { background: var(--mf-red-bg); border-color: var(--mf-red-border); color: var(--mf-text); }
+.alert-error::before { background: var(--mf-red); }
+.alert-error strong { color: var(--mf-red); }
+.alert-ok { background: var(--mf-green-bg); border-color: var(--mf-green-border); }
+.alert-ok::before { background: var(--mf-green); }
+
+/* ====================================================================== */
+/* Tables                                                                  */
+/* ====================================================================== */
+
+/*
+ * Tables are the product. They get the most attention of anything here:
+ * generous row height, a header that recedes, gold only in the hairlines, and
+ * the primary entity a shade brighter than everything beside it.
+ */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius-xl);
+  background: rgb(255 255 255 / 1.2%);
+  box-shadow: var(--mf-inset-highlight);
+}
+
+/* Long listings keep their header in view; this scroll container is what makes
+   `position: sticky` work on the header cells. */
+.table-wrap.is-scrollable {
+  max-height: min(70vh, 820px);
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--mf-text-table);
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  text-align: left;
+  padding: 0.95rem 1.1rem;
+  /* Opaque, so scrolled rows pass behind rather than through it. */
+  background: #100f0d;
+  color: var(--mf-text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: var(--mf-tracking-caps);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--mf-border);
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid var(--mf-border-soft);
+  vertical-align: top;
+  color: var(--mf-text-secondary);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr {
+  transition: background var(--mf-duration-fast) var(--mf-ease-premium);
+}
+
+tbody tr:hover td {
+  background: var(--mf-gold-row-hover);
+}
+
+/* The one column that carries the meaning of the row. */
+td.cell-primary {
+  color: var(--mf-text);
+  font-weight: 550;
+}
+
+td.cell-primary a {
+  color: var(--mf-text);
+  border-bottom-color: transparent;
+}
+
+td.cell-primary a:hover {
+  color: var(--mf-gold-bright);
+}
+
+.cell-sub {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.79rem;
+  color: var(--mf-text-muted);
+}
+
+.cell-numeric {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A row that navigates somewhere says so. */
+tbody tr.is-clickable {
+  cursor: pointer;
+}
+
+/* ====================================================================== */
+/* Buttons                                                                 */
+/* ====================================================================== */
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 550;
+  min-height: 42px;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--mf-radius-md);
+  border: 1px solid var(--mf-border);
+  background: rgb(255 255 255 / 2.5%);
+  color: var(--mf-text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--mf-duration-fast) var(--mf-ease-premium),
+    border-color var(--mf-duration-fast) var(--mf-ease-premium),
+    color var(--mf-duration-fast) var(--mf-ease-premium),
+    box-shadow var(--mf-duration-fast) var(--mf-ease-premium),
+    transform var(--mf-duration-fast) var(--mf-ease-premium);
+}
+
+/* Secondary: black plate, gold rim, ivory text. */
+button:hover:not(:disabled),
+.button:hover {
+  background: rgb(212 167 44 / 5%);
+  border-color: var(--mf-border-strong);
+  color: var(--mf-text);
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+  transform: none;
+}
+
+button.primary {
+  background: var(--mf-gold-gradient);
+  border-color: rgb(240 197 75 / 45%);
+  color: var(--mf-text-on-gold);
+  font-weight: 650;
+  box-shadow: var(--mf-shadow-gold), inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--mf-gold-gradient-hover);
+  border-color: rgb(240 197 75 / 60%);
+  color: var(--mf-text-on-gold);
+  box-shadow: var(--mf-shadow-gold-hover), inset 0 1px 0 rgb(255 255 255 / 26%);
+  transform: translateY(-1px);
+}
+
+button.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--mf-text-secondary);
+  box-shadow: none;
+}
+
+button.ghost:hover:not(:disabled) {
+  background: rgb(212 167 44 / 4.5%);
+  border-color: rgb(212 167 44 / 14%);
+  color: var(--mf-gold-bright);
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: var(--mf-red-border);
+  background: var(--mf-red-bg);
+  color: var(--mf-red);
+}
+
+button:disabled,
+button[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+button.small,
+.button.small {
+  min-height: 34px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+}
+
+/* An icon-only control. Always carries an aria-label at the markup level. */
+button.icon-button {
+  min-height: 34px;
+  width: 34px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--mf-text-muted);
+}
+
+button.icon-button:hover:not(:disabled) {
+  background: rgb(212 167 44 / 5%);
+  border-color: rgb(212 167 44 / 14%);
+  color: var(--mf-gold-bright);
+  transform: none;
+}
+
+/* ====================================================================== */
+/* Inputs                                                                  */
+/* ====================================================================== */
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: 0.875rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--mf-radius-md);
+  border: 1px solid rgb(201 151 38 / 20%);
+  background: var(--mf-bg-elevated);
+  color: var(--mf-text);
+  transition: border-color var(--mf-duration-fast) var(--mf-ease-premium),
+    box-shadow var(--mf-duration-fast) var(--mf-ease-premium),
+    background var(--mf-duration-fast) var(--mf-ease-premium);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--mf-text-muted);
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: rgb(201 151 38 / 32%);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--mf-gold);
+  box-shadow: 0 0 0 3px rgb(212 167 44 / 14%);
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--mf-gold);
+  cursor: pointer;
+}
+
+input[type="radio"] {
+  width: auto;
+  min-height: 0;
+  accent-color: var(--mf-gold);
+}
+
+/* The native date picker's indicator is black-on-black in a dark theme. */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(72%) sepia(38%) saturate(560%) hue-rotate(2deg) brightness(92%);
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/*
+ * Selects are drawn rather than left native: an unstyled dark select renders a
+ * white popup on Windows, which is the single most obvious way a custom dark UI
+ * gives itself away. `color-scheme: dark` fixes the popup; the chevron is ours.
+ */
+select {
+  appearance: none;
+  padding-right: 2.4rem;
+  cursor: pointer;
+  color-scheme: dark;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--mf-gold-soft) 50%),
+    linear-gradient(135deg, var(--mf-gold-soft) 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% + 1px), calc(100% - 13px) calc(50% + 1px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+select:hover {
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--mf-gold-bright) 50%),
+    linear-gradient(135deg, var(--mf-gold-bright) 50%, transparent 50%);
+}
+
+select option {
+  background: var(--mf-surface-2);
+  color: var(--mf-text);
+}
+
+/* A select that has to sit inside a table row without inflating it. */
+select.select-compact {
+  min-height: 34px;
+  padding: 0.2rem 2.1rem 0.2rem 0.65rem;
+  font-size: 0.83rem;
+  width: auto;
+  min-width: 9.5rem;
+  background-position: calc(100% - 15px) calc(50% + 1px), calc(100% - 10px) calc(50% + 1px);
+}
+
+label {
+  display: block;
+  margin-bottom: 0.9rem;
+}
+
+label > span {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.79rem;
+  font-weight: 550;
+  color: var(--mf-text-secondary);
+}
+
+/* ---- search field ---------------------------------------------------- */
+
+/* A search box with the magnifier inside it, which is what the reference
+   shows and what people expect of a search. */
+.search-field {
+  position: relative;
+  display: block;
+}
+
+.search-field .icon {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mf-text-muted);
+  pointer-events: none;
+  transition: color var(--mf-duration-fast) var(--mf-ease-premium);
+}
+
+.search-field input {
+  padding-left: 2.65rem;
+}
+
+.search-field input:focus + .icon,
+.search-field:focus-within .icon {
+  color: var(--mf-gold-soft);
+}
+
+/* Chrome draws its own clear button; it is a white X on black. */
+.search-field input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* A search field sits on its own line above the content it filters, at a width
+   that reads as a control rather than as a page-wide bar. */
+.search-row {
+  max-width: 420px;
+  margin-bottom: 1.5rem;
+}
+
+/* ---- form layout ----------------------------------------------------- */
+.toolbar {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.toolbar:last-child {
+  margin-bottom: 0;
+}
+
+.toolbar label {
+  margin-bottom: 0;
+  min-width: 220px;
+  flex: 1 1 220px;
+}
+
+/* A submit button inside a toolbar has to line up with the inputs beside it,
+   not with their labels. */
+.toolbar > button {
+  flex: 0 0 auto;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.9rem 1.2rem;
+  align-items: end;
+}
+
+/* ====================================================================== */
+/* Utility                                                                 */
+/* ====================================================================== */
+.muted { color: var(--mf-text-secondary); }
+.faint { color: var(--mf-text-muted); }
+.text-strong { color: var(--mf-text); font-weight: 550; }
+.small { font-size: 0.81rem; }
+.gold { color: var(--gold-text); }
+
+.mono {
+  font-family: var(--mf-font-mono);
+  font-size: 0.81rem;
+  letter-spacing: -0.01em;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 42ch;
+}
+
+.stack { display: flex; flex-direction: column; gap: 0.5rem; }
+.row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.spread { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+
+.icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  vertical-align: -0.125em;
+}
+
+/* ====================================================================== */
+/* Empty and loading states                                                */
+/* ====================================================================== */
+.empty-state {
+  padding: 3.25rem 1.5rem;
+  text-align: center;
+  border: 1px dashed var(--mf-border);
+  border-radius: var(--mf-radius-xl);
+  background: rgb(255 255 255 / 1.2%);
+}
+
+.empty-state .icon {
+  color: var(--mf-gold-soft);
+  margin-bottom: 0.75rem;
+  opacity: 0.7;
+}
+
+.empty-state-title {
+  font-family: var(--mf-font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--mf-text-display);
+  margin-bottom: 0.4rem;
+}
+
+.empty-state-detail {
+  font-size: 0.87rem;
+  color: var(--mf-text-secondary);
+  max-width: 50ch;
+  margin: 0 auto;
+}
+
+.loading-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0;
+  color: var(--mf-text-secondary);
+  font-size: 0.875rem;
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgb(212 167 44 / 18%);
+  border-top-color: var(--mf-gold);
+  animation: spin 700ms linear infinite;
+  flex: 0 0 auto;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/*
+ * Skeletons. A gold sheen over a dark plate - loud enough to read as "not
+ * ready", quiet enough not to strobe on a page full of them.
+ */
+.skeleton {
+  border-radius: var(--mf-radius-sm);
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 3%) 25%, rgb(212 167 44 / 8%) 50%,
+      rgb(255 255 255 / 3%) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-sheen 1.5s var(--mf-ease-premium) infinite;
+}
+
+@keyframes skeleton-sheen {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.skeleton-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.35rem;
+}
+
+.skeleton-line {
+  height: 14px;
+}
+
+/* ====================================================================== */
+/* Definition lists                                                        */
+/* ====================================================================== */
+
+/* Company facts read as rows, not as a paragraph of labels. */
+.definition-list {
+  display: grid;
+  grid-template-columns: minmax(170px, auto) minmax(0, 1fr);
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.definition-list dt {
+  padding: 0.8rem 1.25rem 0.8rem 0;
+  border-bottom: 1px solid var(--mf-border-soft);
+  color: var(--mf-text-muted);
+  font-size: 0.82rem;
+}
+
+.definition-list dd {
+  margin: 0;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--mf-border-soft);
+  color: var(--mf-text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.definition-list dt:last-of-type,
+.definition-list dd:last-of-type {
+  border-bottom: none;
+}
+
+/* ====================================================================== */
+/* Pagination                                                              */
+/* ====================================================================== */
+
+/* The table above a pager loses its bottom corners, so the two read as one
+   object. */
+.table-wrap:has(+ .data-pagination) {
+  border-radius: var(--mf-radius-xl) var(--mf-radius-xl) 0 0;
+}
+
+/* ---- table footer with page size ------------------------------------- */
+
+/*
+ * Page size on the left, range and navigation on the right, all on one
+ * baseline - the arrangement the approved mail screen uses.
+ */
+.data-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-top: -1px;
+  padding: 0.85rem 1.25rem;
+  border: 1px solid var(--mf-border);
+  border-radius: 0 0 var(--mf-radius-xl) var(--mf-radius-xl);
+  background: rgb(255 255 255 / 1.2%);
+}
+
+.data-pagination-size,
+.data-pagination-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.data-pagination-label,
+.data-pagination-range {
+  font-size: 0.8rem;
+  color: var(--mf-text-muted);
+  white-space: nowrap;
+}
+
+.data-pagination-range {
+  margin-right: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The compact select. Narrower and shorter than a form field - it belongs to a
+   toolbar, not to a form. */
+select.page-size-select {
+  width: auto;
+  min-width: 68px;
+  min-height: 38px;
+  padding: 0.2rem 2rem 0.2rem 0.75rem;
+  border-radius: 8px;
+  border-color: rgb(190 145 45 / 22%);
+  background-color: var(--mf-bg-elevated);
+  font-size: 0.84rem;
+  background-position: calc(100% - 15px) calc(50% + 1px), calc(100% - 10px) calc(50% + 1px);
+}
+
+select.page-size-select:hover:not(:disabled) {
+  border-color: rgb(190 145 45 / 36%);
+}
+
+.page-list {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+ * An inactive page reads as text, not as a button. Giving every number a frame
+ * turns a quiet control into a row of tiles.
+ */
+.page-number {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--mf-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.page-number:hover:not(:disabled) {
+  background: rgb(212 162 54 / 8%);
+  border-color: transparent;
+  color: var(--mf-accent-gold);
+  transform: none;
+}
+
+/* The current page is the one framed thing here. */
+.page-number.is-current {
+  border-color: rgb(212 162 54 / 42%);
+  background: rgb(212 162 54 / 8%);
+  color: var(--mf-icon-gold);
+  box-shadow:
+    0 0 8px rgb(212 162 54 / 14%),
+    inset 0 1px 0 rgb(240 197 75 / 12%);
+}
+
+.page-number.is-current:hover:not(:disabled) {
+  background: rgb(212 162 54 / 12%);
+}
+
+.page-gap {
+  padding: 0 0.3rem;
+  color: var(--mf-text-muted);
+  user-select: none;
+}
+
+/* Round, ringed, and the ring goes away when the direction is unavailable -
+   which is what the reference shows on page one. */
+.page-arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 1px solid rgb(212 162 54 / 32%);
+  border-radius: var(--mf-radius-pill);
+  background: var(--mf-bg-elevated);
+  color: var(--mf-accent-gold);
+}
+
+.page-arrow:hover:not(:disabled) {
+  border-color: rgb(212 162 54 / 48%);
+  background: rgb(212 162 54 / 8%);
+  color: var(--mf-icon-gold);
+  transform: none;
+}
+
+.page-arrow:disabled {
+  border-color: transparent;
+  background: transparent;
+  color: var(--mf-text-muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+  /* Stacked, and the jump-to-last control goes - two arrows and the numbers
+     are enough on a phone. */
+  .data-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  .data-pagination-nav {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .data-pagination-range {
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+
+  .page-arrow[aria-label='Letzte Seite'] {
+    display: none;
+  }
+}
+
+/* ====================================================================== */
+/* Centered pages (login, tenant selection, notices)                       */
+/* ====================================================================== */
+.centered-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem;
+}
+
+.centered-card {
+  position: relative;
+  overflow: hidden;
+  width: min(440px, 100%);
+  padding: 2.25rem 2rem 1.85rem;
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius-2xl);
+  background: linear-gradient(180deg, rgb(255 255 255 / 3%), rgb(255 255 255 / 1.2%));
+  box-shadow: var(--mf-shadow-lg), var(--mf-inset-highlight);
+  animation: page-enter var(--mf-duration-slow) var(--mf-ease-premium) both;
+}
+
+/* One gold hairline across the top edge - the single accent on an otherwise
+   entirely black page. */
+.centered-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--mf-gold), transparent);
+  opacity: 0.65;
+}
+
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.95rem;
+  margin-bottom: 1.75rem;
+  text-align: center;
+}
+
+.login-brand .brand-mark {
+  width: 68px;
+  height: 68px;
+  border-radius: var(--mf-radius-lg);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 60%), 0 12px 34px rgb(0 0 0 / 55%),
+    0 0 40px rgb(212 167 44 / 10%);
+}
+
+.login-title {
+  margin: 0;
+  font-family: var(--mf-font-display);
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.004em;
+  color: var(--mf-gold-bright);
+}
+
+.login-tagline {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  color: var(--mf-text-muted);
+}
+
+.login-footnote {
+  margin-top: 1.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--mf-border-soft);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--mf-text-muted);
+  text-align: center;
+}
+
+/* ====================================================================== */
+/* Message body views                                                      */
+/* ====================================================================== */
+.body-view {
+  padding: 1.15rem 1.3rem;
+  border: 1px solid var(--mf-border-soft);
+  border-radius: var(--mf-radius-md);
+  background: var(--mf-bg);
+  max-height: 640px;
+  overflow: auto;
+}
+
+.body-view pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--mf-text);
+}
+
+/* Sanitised mail markup renders here. Scoped, so a message can never restyle
+   the application around it. */
+.body-view .mail-html {
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--mf-text);
+  overflow-wrap: anywhere;
+}
+
+.body-view .mail-html a { color: var(--gold-text); }
+.body-view .mail-html table { font-size: 0.85rem; }
+.body-view .mail-html td,
+.body-view .mail-html th { border-color: var(--mf-border-soft); }
+
+.body-view .mail-html blockquote {
+  margin: 0.5rem 0;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--mf-border);
+  color: var(--mf-text-secondary);
+}
+
+/* A segmented control: one choice of several, shown at once. */
+.view-switch {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid var(--mf-border-soft);
+  border-radius: var(--mf-radius-md);
+  background: var(--mf-bg-elevated);
+  margin-bottom: 1rem;
+}
+
+.view-switch button {
+  min-height: 32px;
+  padding: 0.25rem 0.9rem;
+  font-size: 0.82rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mf-text-secondary);
+  border-radius: var(--mf-radius-sm);
+  box-shadow: none;
+}
+
+.view-switch button:hover:not(:disabled) {
+  background: rgb(212 167 44 / 5%);
+  color: var(--mf-text);
+  border-color: transparent;
+  transform: none;
+}
+
+.view-switch button[aria-pressed="true"] {
+  background: rgb(212 167 44 / 10%);
+  color: var(--mf-gold-bright);
+  border-color: var(--mf-border);
+  font-weight: 600;
+}
+
+/*
+ * There is no chart layer in this file, on purpose.
+ *
+ * The summary endpoint returns totals, not a time series, and there is no
+ * endpoint for a status distribution. A line through two points or a ring over
+ * two states is a decoration pretending to be a reading. When the backend
+ * grows real history ("E-Mail-Importe, letzte 7 Tage"), one quiet gold area
+ * chart belongs here - not before.
+ */
+
+/* ====================================================================== */
+/* Modal                                                                   */
+/* ====================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--mf-z-modal);
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgb(0 0 0 / 72%);
+  animation: backdrop-in var(--mf-duration-normal) var(--mf-ease-premium) both;
+}
+
+.modal {
+  width: min(560px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 1.6rem 1.75rem;
+  border: 1px solid var(--mf-border-strong);
+  border-radius: var(--mf-radius-xl);
+  background: linear-gradient(180deg, #131311, #0f0f0e);
+  box-shadow: var(--mf-shadow-lg), var(--mf-inset-highlight);
+  animation: modal-in var(--mf-duration-normal) var(--mf-ease-premium) both;
+}
+
+.modal h2 {
+  margin: 0 0 0.6rem;
+  font-family: var(--mf-font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--mf-text-display);
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: scale(0.98) translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ====================================================================== */
+/* Accessibility                                                           */
+/* ====================================================================== */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: var(--mf-z-skip);
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--mf-gold);
+  border-radius: var(--mf-radius-md);
+  background: var(--mf-surface-2);
+  color: var(--mf-text);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ====================================================================== */
+/* Document review                                                         */
+/* ====================================================================== */
+.row-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 550;
+  color: var(--mf-gold-bright);
+}
+
+.row-title .icon {
+  color: var(--mf-gold-soft);
+}
+
+.row-title:hover {
+  color: var(--mf-gold-bright);
+  border-bottom-color: transparent;
+}
+
+.warn-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--mf-amber);
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+  gap: 1.35rem;
+  align-items: start;
+}
+
+/* ====================================================================== */
+/* Review workspace - queue filters, batch release, decision              */
+/* ====================================================================== */
+
+/* The filter field. One bounded plate, like every other region on a page -
+   a loose row of controls above a table reads as an unfinished toolbar. */
+.queue-filters {
+  border: 1px solid var(--mf-border-soft);
+  border-radius: var(--mf-radius-lg);
+  background: var(--mf-bg-elevated);
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.1rem;
+}
+
+.queue-filter-grid {
+  display: grid;
+  /* Collapses to fewer columns on a narrow laptop rather than scrolling. */
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem 1rem;
+}
+
+.queue-filter-grid label {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+.queue-filter-grid label > span {
+  font-size: var(--mf-text-meta);
+  color: var(--mf-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--mf-tracking-caps);
+}
+
+.queue-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--mf-border-soft);
+}
+
+.queue-filter-actions .small:first-child {
+  margin-right: auto;
+}
+
+/* The active filters, named and individually removable. A quiet row under the
+   filter field: it reports the state of the list, it is not a control panel. */
+.active-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: -0.5rem 0 1.1rem;
+}
+
+.active-filter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 auto;
+}
+
+.active-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.3rem 0.2rem 0.65rem;
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius-pill);
+  background: var(--mf-gold-wash);
+  font-size: var(--mf-text-meta);
+}
+
+.active-filter-label {
+  color: var(--mf-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--mf-tracking-caps);
+}
+
+.active-filter-value {
+  color: var(--mf-text);
+}
+
+.active-filter-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mf-text-muted);
+  cursor: pointer;
+}
+
+.active-filter-remove:hover {
+  background: var(--mf-gold-wash-strong);
+  color: var(--mf-gold-bright);
+}
+
+/* The selection column. Narrow, and the box centred in it - a checkbox that
+   drifts left of its header reads as belonging to the next column. */
+.cell-select {
+  width: 2.6rem;
+  text-align: center;
+}
+
+.checkbox-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  cursor: pointer;
+}
+
+.checkbox-cell input[type='checkbox'] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--mf-gold);
+  cursor: pointer;
+}
+
+.checkbox-cell input[type='checkbox']:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+tr[data-selected='true'] {
+  background: var(--mf-gold-wash);
+}
+
+/* The batch panel sits between the filters and the table, because that is
+   where the selection it describes was made. */
+.batch-panel {
+  border-color: var(--mf-border-strong);
+  background: linear-gradient(
+    180deg,
+    var(--mf-gold-wash-strong) 0%,
+    var(--mf-surface) 60%
+  );
+}
+
+.batch-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.batch-preview,
+.batch-result {
+  margin-top: 1rem;
+}
+
+/* The counts. Deliberately a definition list: each is a labelled reading,
+   not a KPI tile - the emphasis belongs on the per-document table below. */
+.batch-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.7rem;
+  margin: 0.9rem 0;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--mf-border-soft);
+  border-bottom: 1px solid var(--mf-border-soft);
+}
+
+.batch-counts > div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.batch-counts dt {
+  font-size: var(--mf-text-meta);
+  color: var(--mf-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--mf-tracking-caps);
+}
+
+.batch-counts dd {
+  margin: 0;
+  font-family: var(--mf-font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--mf-text-display);
+}
+
+/* The overview strip above the panels. Readings, not cards: a labelled value
+   per cell, wrapping into as many rows as the width allows. */
+.document-summary {
+  margin-bottom: 1.35rem;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 0.9rem 1.4rem;
+  margin: 0;
+}
+
+.summary-grid > div {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.summary-grid dt {
+  font-size: var(--mf-text-meta);
+  color: var(--mf-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--mf-tracking-caps);
+}
+
+.summary-grid dd {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--mf-text-body);
+  color: var(--mf-text);
+}
+
+.decision-panel > * + * {
+  margin-top: 0.9rem;
+}
+
+/* The destination sits below the verdict, separated the way the collapsible
+   reasoning blocks are - it answers a different question from the gates. */
+.archive-target {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--mf-border-soft);
+}
+
+/* The glyph that keeps a state readable without its colour. */
+.badge-glyph {
+  font-size: 0.72em;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.badge-inline {
+  margin-left: 0.5rem;
+  font-size: 0.68rem;
+  padding: 0.1rem 0.5rem;
+}
+
+.caps {
+  text-transform: uppercase;
+  letter-spacing: var(--mf-tracking-caps);
+  color: var(--mf-text-muted);
+  margin: 0;
+}
+
+/* A tablet-width laptop gets one column rather than a squeezed two. */
+@media (max-width: 1100px) {
+  .review-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field-table th[scope='row'] {
+  font-weight: 400;
+  color: var(--mf-text-muted);
+  white-space: nowrap;
+}
+
+/* A visually hidden table header still has to exist for screen readers. */
+.sr-only-head {
+  font-size: 0;
+  color: transparent;
+}
+
+.issue-list,
+.reason-list {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+/* Reasons read left to right. `space-between` used to be the default here,
+   which was right for the one list that is a pair - a signal and its weight -
+   and wrong for every list of the form "icon, then sentence": it pushed the
+   icon to one edge and the sentence to the other with a gap between them.
+   The pair now asks for that layout explicitly, via `is-split`. */
+.issue-list li,
+.reason-list li {
+  display: flex;
+  align-items: start;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--mf-text-secondary);
+}
+
+.reason-list.is-split li {
+  justify-content: space-between;
+}
+
+/* The icon in front of a reason keeps its size when the sentence wraps. */
+.issue-list li > .icon,
+.reason-list li > .icon {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+.issue-list li { color: var(--mf-amber); }
+
+.reason-list li::before {
+  content: '·';
+  color: var(--mf-gold-soft);
+  margin-right: 0.4rem;
+}
+
+.reasoning {
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--mf-border-soft);
+}
+
+.reasoning summary {
+  cursor: pointer;
+  font-size: 0.86rem;
+  color: var(--mf-text-secondary);
+}
+
+.reasoning summary:hover { color: var(--mf-gold-bright); }
+
+/* The archive destination, as readable segments rather than a raw key. */
+.path-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.path-segment {
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--mf-radius-sm);
+  border: 1px solid var(--mf-border-soft);
+  background: rgb(255 255 255 / 2.5%);
+  font-family: var(--mf-font-mono);
+  font-size: 0.78rem;
+  color: var(--mf-text-secondary);
+}
+
+.path-segment + .path-segment::before {
+  content: '/';
+  color: var(--mf-text-muted);
+  margin-right: 0.45rem;
+  margin-left: -0.3rem;
+}
+
+.path-segment.is-file {
+  color: var(--mf-gold-bright);
+  border-color: var(--mf-border);
+  background: rgb(212 167 44 / 7%);
+}
+
+.button-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--mf-radius-md);
+  border: 1px solid var(--mf-border);
+  background: rgb(255 255 255 / 2.5%);
+  color: var(--mf-text);
+  font-size: 0.855rem;
+  text-decoration: none;
+  transition: border-color var(--mf-duration-fast) var(--mf-ease-premium),
+    color var(--mf-duration-fast) var(--mf-ease-premium),
+    background var(--mf-duration-fast) var(--mf-ease-premium);
+}
+
+.button-like:hover {
+  border-color: var(--mf-border-strong);
+  background: rgb(212 167 44 / 5%);
+  color: var(--mf-gold-bright);
+}
+
+.button-like.small {
+  min-height: 32px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+/* ---- automation mode picker ------------------------------------------ */
+.mode-option {
+  display: flex;
+  align-items: start;
+  gap: 0.75rem;
+  margin-bottom: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--mf-border-soft);
+  border-radius: var(--mf-radius-md);
+  background: rgb(255 255 255 / 2%);
+  cursor: pointer;
+  transition: border-color var(--mf-duration-fast) var(--mf-ease-premium),
+    background var(--mf-duration-fast) var(--mf-ease-premium);
+}
+
+.mode-option:hover {
+  border-color: var(--mf-border);
+  background: rgb(212 167 44 / 3.5%);
+}
+
+.mode-option.is-active {
+  border-color: var(--mf-border-strong);
+  background: rgb(212 167 44 / 7%);
+}
+
+.mode-option input[type='radio'] {
+  margin-top: 0.25rem;
+}
+
+.mode-option:focus-within {
+  outline: 2px solid var(--mf-gold-bright);
+  outline-offset: 2px;
+}
+
+/* ====================================================================== */
+/* Responsive                                                              */
+/* ====================================================================== */
+.sidebar-toggle {
+  display: none;
+}
+
+/* 1024-1439: the same layout, drawn tighter. */
+@media (max-width: 1439px) {
+  :root {
+    --mf-sidebar-w: 268px;
+    --mf-page-pad-x: 1.6rem;
+  }
+
+  .page-canvas { padding: 1.75rem 1.75rem 2rem; }
+}
+
+@media (max-width: 1180px) {
+  :root { --mf-sidebar-w: 244px; }
+  .review-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Below 1024 the sidebar becomes a drawer above the content. */
+@media (max-width: 1023px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "header"
+      "sidebar"
+      "main";
+  }
+
+  .app-header {
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+  }
+
+  .sidebar-toggle {
+    display: inline-flex;
+    order: -1;
+  }
+
+  .app-sidebar {
+    position: static;
+    height: auto;
+    padding: 0.9rem 1rem 1rem;
+    border-right: none;
+    border-bottom: 1px solid var(--mf-border-soft);
+    box-shadow: none;
+  }
+
+  /* Collapsed by default; the header toggle opens it. */
+  .app-sidebar[data-open="false"] .nav-list,
+  .app-sidebar[data-open="false"] .nav-section,
+  .app-sidebar[data-open="false"] .nav-account,
+  .app-sidebar[data-open="false"] .nav-spacer {
+    display: none;
+  }
+
+  .app-sidebar[data-open="false"] .brand {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+
+  .app-main { padding: 1.15rem 1rem 2.5rem; }
+  .page-canvas { padding: 1.4rem 1.25rem 1.6rem; }
+}
+
+@media (max-width: 720px) {
+  :root { --mf-text-page-title: 1.85rem; }
+
+  body { font-size: 0.9rem; }
+
+  .app-header { gap: 0.5rem; }
+  .tenant-chip { font-size: 0.76rem; padding: 0.3rem 0.6rem; }
+
+  /* The compact brand: mark only. */
+  .brand-text { display: none; }
+  .app-sidebar[data-open="true"] .brand-text { display: flex; }
+
+  .dashboard-columns,
+  .dashboard-column { gap: 0.9rem; }
+
+  .panel,
+  .card { padding: 1.15rem; border-radius: var(--mf-radius-lg); }
+
+  .page-canvas { padding: 1.15rem 1rem 1.4rem; border-radius: var(--mf-radius-lg); }
+  .centered-card { padding: 1.6rem 1.35rem; }
+
+  .toolbar { gap: 0.75rem; }
+  .toolbar label { min-width: 100%; flex-basis: 100%; }
+  .toolbar > button { width: 100%; }
+
+  .definition-list { grid-template-columns: 1fr; }
+  .definition-list dt { padding-bottom: 0; border-bottom: none; }
+  .definition-list dd { padding-top: 0.15rem; }
+
+  .kpi-badge { padding: 0.55rem 0.9rem; }
+  .kpi-badge-value { font-size: 1.3rem; }
+}
+
+
+/* ====================================================================== */
+/* Reduced motion                                                          */
+/* ====================================================================== */
+
+/*
+ * Everything animated above is decoration; nothing here carries meaning that
+ * would be lost. The spinner keeps turning - it is the only animation that says
+ * something ("still working"), and a frozen spinner reads as a hang.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .spinner {
+    animation-duration: 700ms !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .dashboard-column > .panel:hover,
+  .kpi-card:hover,
+  button:hover:not(:disabled),
+  .button:hover {
+    transform: none;
+  }
+
+  .skeleton { animation: none; background: rgb(255 255 255 / 4%); }
+}
+
+/* ====================================================================== */
+/* Print                                                                   */
+/* ====================================================================== */
+@media print {
+  body { background: #fff; color: #000; }
+  body::before { display: none; }
+
+  .app-sidebar,
+  .app-header,
+  .data-pagination,
+  .toolbar,
+  .filter-bar { display: none; }
+
+  .app-shell { display: block; }
+
+  .page-canvas,
+  .panel,
+  .card,
+  .table-wrap {
+    border-color: #ccc;
+    box-shadow: none;
+    background: #fff;
+  }
+}

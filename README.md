@@ -2,7 +2,13 @@
 
 **A human-reviewed mail and document workflow — by Mojora AI.**
 
-> Documentation-only project showcase · October 2026 development snapshot. The standalone and Assistant-integration implementations are historical development states, not a production-ready public service. This package contains no application source, mailbox content or credentials.
+> Historical October 2026 architecture case study plus a restricted **MIT mock-only source reference**. Not a production-ready or hosted mail service. The real Microsoft 365 transport, private mailbox contents, credentials and Assistant integration are not distributed.
+
+## Source reference and verification
+
+[Explore the cleaned, mock-only source](source/README.md) · [MIT license for Mojora-owned cleaned source](source/LICENSE) · [Verification and limitations](source/VERIFICATION.md).
+
+275 selected offline unit tests, Python syntax checks, TypeScript checking, FastAPI route composition and Compose configuration parsing passed. A fresh database/UI end-to-end run and independent production/security acceptance have not been performed. The source reference is for local isolated review with fictional data, not a runnable-release certification.
 
 ## Purpose
 
@@ -32,4 +38,4 @@ The inspected primary repository describes a pre-release implementation. Its old
 
 ## Origin and rights
 
-MailFlow originated as a Mojora AI application for human-in-the-loop processing of Microsoft 365 correspondence. It is not Microsoft Outlook or an official Microsoft product. Third-party technology names describe integration context only. This package contains original descriptions and diagrams, but no real correspondence, customer records, mail screenshots, tokens, private source, or third-party artwork. See [Third-party acknowledgements](NOTICE.md).
+MailFlow originated as a Mojora AI application for human-in-the-loop processing of Microsoft 365 correspondence. It is not Microsoft Outlook or an official Microsoft product. Third-party technology names describe integration context only. This repository contains original descriptions and diagrams as well as a separately reviewed mock-only source edition. No real correspondence, customer records, mail screenshots, tokens, original private history or third-party artwork are included. See [Third-party acknowledgements](NOTICE.md).

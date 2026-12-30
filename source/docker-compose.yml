@@ -1,0 +1,21 @@
+name: mailflow-source-demo
+services:
+  demo-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: mailflow_demo
+      POSTGRES_USER: mailflow_demo_owner
+      POSTGRES_PASSWORD: ${MAILFLOW_DEMO_OWNER_PASSWORD:?Generate .env for this demo first}
+      MAILFLOW_DEMO_APP_PASSWORD: ${MAILFLOW_DEMO_APP_PASSWORD:?Generate .env for this demo first}
+    ports:
+      - "127.0.0.1:15440:5432"
+    volumes:
+      - demo-data:/var/lib/postgresql/data
+      - ./deployment/demo/01-create-demo-role.sh:/docker-entrypoint-initdb.d/01-create-demo-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mailflow_demo_owner -d mailflow_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  demo-data:

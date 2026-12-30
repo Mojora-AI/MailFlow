@@ -1,0 +1,105 @@
+{
+  "$comment": "Single source of the authorization vocabulary. Verified against the backend by apps/backend/tests/unit/test_shared_contracts.py.",
+  "version": 1,
+  "permissions": [
+    "tenant:read",
+    "tenant:manage",
+    "settings:read",
+    "settings:manage",
+    "membership:read",
+    "membership:manage",
+    "customer:read",
+    "customer:manage",
+    "project:read",
+    "project:manage",
+    "audit:read",
+    "integration:read",
+    "integration:manage",
+    "mailbox:read",
+    "mailbox:manage",
+    "message:read",
+    "attachment:read",
+    "attachment:download",
+    "sync:read",
+    "sync:trigger",
+    "document:read",
+    "document:process",
+    "document:review",
+    "document:archive",
+    "automation:read",
+    "automation:manage",
+    "rule:read",
+    "rule:manage"
+  ],
+  "roles": {
+    "platform_admin": {
+      "description": "Platform operator. Elevation lives on users.is_platform_admin, not on a membership; a tenant must still be selected explicitly and the selection is audited.",
+      "assignable_via_tenant_api": false,
+      "permissions": "*"
+    },
+    "tenant_admin": {
+      "description": "Administers one tenant: memberships, settings, customers, projects and the Microsoft connection.",
+      "assignable_via_tenant_api": true,
+      "permissions": "*"
+    },
+    "reviewer": {
+      "description": "Human-in-the-loop reviewer: reads imported mail and attachments, maintains customers and projects, may trigger a synchronisation, owns the document workflow and the automation rules that encode their own decisions. Cannot switch the tenant into automatic archiving and cannot change administrative settings or the Microsoft connection.",
+      "assignable_via_tenant_api": true,
+      "permissions": [
+        "tenant:read",
+        "settings:read",
+        "membership:read",
+        "customer:read",
+        "customer:manage",
+        "project:read",
+        "project:manage",
+        "integration:read",
+        "mailbox:read",
+        "message:read",
+        "attachment:read",
+        "attachment:download",
+        "sync:read",
+        "sync:trigger",
+        "document:read",
+        "document:process",
+        "document:review",
+        "document:archive",
+        "automation:read",
+        "rule:read",
+        "rule:manage"
+      ]
+    },
+    "member": {
+      "description": "Read-only participant. May look at analysed documents but can neither start processing, decide an assignment nor archive. No administrative rights and no access to the audit trail.",
+      "assignable_via_tenant_api": true,
+      "permissions": [
+        "tenant:read",
+        "customer:read",
+        "project:read",
+        "integration:read",
+        "mailbox:read",
+        "message:read",
+        "attachment:read",
+        "document:read",
+        "automation:read"
+      ]
+    },
+    "auditor": {
+      "description": "Reads governance data: audit events, synchronisation runs and how the automation is configured, including which rules exist. Deliberately has no access to mail content or attachments (purpose limitation, GDPR Art. 5(1)(b)) and cannot trigger an import.",
+      "assignable_via_tenant_api": true,
+      "permissions": [
+        "tenant:read",
+        "customer:read",
+        "project:read",
+        "integration:read",
+        "mailbox:read",
+        "audit:read",
+        "sync:read",
+        "settings:read",
+        "membership:read",
+        "automation:read",
+        "rule:read"
+      ]
+    }
+  }
+}
